@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍌 Банановый Рай — Миньон Игра!</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --yellow: #FFD700;
+            --yellow-light: #FFEC8B;
+            --yellow-dark: #FFA500;
+            --blue-deep: #1a1a6e;
+            --blue-mid: #2541B2;
+            --blue-light: #87CEEB;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .bg-layer {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            background: linear-gradient(180deg, #87CEEB 0%, #B0E0E6 25%, #FFF8DC 55%, #FFF8DC 100%);
+            overflow: hidden;
+        }
+
+        .cloud {
+            position: absolute;
+            background: white;
+            border-radius: 50px;
+            opacity: 0.85;
+        }
+        .cloud::before, .cloud::after {
+            content: '';
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+        }
+        .cloud-1 { width: 120px; height: 40px; top: 6%; left: 8%; animation: cloudDrift 28s linear infinite; }
+        .cloud-1::before { width: 60px; height: 60px; top: -30px; left: 20px; }
+        .cloud-1::after { width: 80px; height: 50px; top: -25px; left: 50px; }
+        .cloud-2 { width: 100px; height: 35px; top: 12%; left: 55%; animation: cloudDrift 32s linear infinite reverse; }
+        .cloud-2::before { width: 50px; height: 50px; top: -25px; left: 15px; }
+        .cloud-2::after { width: 70px; height: 45px; top: -22px; left: 40px; }
+        .cloud-3 { width: 80px; height: 28px; top: 3%; left: 40%; animation: cloudDrift 22s linear infinite; }
+        .cloud-3::before { width: 40px; height: 40px; top: -20px; left: 12px; }
+        .cloud-3::after { width: 55px; height: 35px; top: -18px; left: 30px; }
+
+        @keyframes cloudDrift {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(150px); }
+        }
+
+        .bg-banana {
+            position: absolute;
+            font-size: 2.5rem;
+            opacity: 0.1;
+            animation: bgBananaFloat 6s ease-in-out infinite;
+        }
+        .bg-banana:nth-child(1) { top: 8%; left: 15%; animation-delay: 0s; }
+        .bg-banana:nth-child(2) { top: 22%; left: 82%; animation-delay: 1s; font-size: 2rem; }
+        .bg-banana:nth-child(3) { top: 4%; left: 52%; animation-delay: 2s; font-size: 3rem; }
+        .bg-banana:nth-child(4) { top: 35%; left: 8%; animation-delay: 0.5s; }
+        .bg-banana:nth-child(5) { top: 55%; left: 92%; animation-delay: 1.5s; font-size: 2.2rem; }
+        .bg-banana:nth-child(6) { top: 65%; left: 28%; animation-delay: 3s; }
+        .bg-banana:nth-child(7) { top: 78%; left: 72%; animation-delay: 2.5s; font-size: 1.8rem; }
+
+        @keyframes bgBananaFloat {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(15deg); }
+        }
+
+        .app {
+            position: relative;
+            z-index: 1;
+            max-width: 920px;
+            margin: 0 auto;
+            padding: 15px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header { text-align: center; padding: 12px 0; }
+        .header h1 {
+            font-family: 'Caveat', cursive;
+            font-size: 2.8rem;
+            color: var(--yellow-dark);
+            text-shadow: 3px 3px 0 var(--blue-deep), 0 0 20px rgba(255,165,0,0.3);
+            line-height: 1.1;
+        }
+        .header h1 .banana-icon { display: inline-block; animation: swing 2s ease-in-out infinite; }
+        @keyframes swing { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(10deg); } }
+        .header-sub { font-size: 0.95rem; color: var(--blue-deep); font-weight: 700; opacity: 0.75; }
+
+        .stats-bar { display: flex; justify-content: center; gap: 15px; margin-top: 10px; flex-wrap: wrap; }
+        .stat-item {
+            background: rgba(255,255,255,0.8);
+            border: 3px solid var(--yellow);
+            border-radius: 15px;
+            padding: 6px 18px;
+            font-weight: 700;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+        }
+        .stat-item .label { color: var(--blue-mid); font-size: 0.75rem; font-weight: 600; }
+        .stat-item .value { color: var(--yellow-dark); font-size: 1.2rem; font-weight: 900; }
+
+        .progress-container {
+            background: rgba(255,255,255,0.7);
+            border-radius: 15px;
+            height: 14px;
+            margin: 10px 0;
+            overflow: hidden;
+            border: 3px solid var(--yellow);
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--yellow), var(--yellow-dark), #FF6347);
+            border-radius: 15px;
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .banana-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            padding: 10px 0;
+            flex: 1;
+            justify-items: center;
+        }
+
+        @media (max-width: 700px) {
+            .banana-grid { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+            .header h1 { font-size: 2rem; }
+        }
+
+        .banana-card {
+            position: relative;
+            width: 100%;
+            max-width: 200px;
+            aspect-ratio: 0.75;
+            cursor: pointer;
+            transition: transform 0.3s ease, filter 0.3s ease;
+        }
+        .banana-card:hover:not(.opened):not(.blocked) { transform: translateY(-8px) scale(1.06); }
+        .banana-card:active:not(.opened):not(.blocked) { transform: scale(0.96); }
+        .banana-card.opened { cursor: default; filter: brightness(0.85); }
+        .banana-card.blocked { cursor: not-allowed; filter: brightness(0.5) grayscale(0.5); }
+
+        .banana-svg-wrap { width: 100%; height: 100%; position: relative; }
+        .banana-svg-wrap svg { width: 100%; height: 100%; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.15)); }
+
+        .banana-task-text {
+            position: absolute;
+            top: 38%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Montserrat', sans-serif;
+            font-size: clamp(0.55rem, 2.2vw, 0.82rem);
+            font-weight: 900;
+            color: var(--blue-deep);
+            text-align: center;
+            line-height: 1.2;
+            width: 65%;
+            pointer-events: none;
+            z-index: 2;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .banana-num {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 900;
+            color: var(--blue-deep);
+            background: rgba(255,255,255,0.6);
+            width: 20px;
+            height: 20px;
+            line-height: 20px;
+            border-radius: 50%;
+            text-align: center;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .banana-rarity {
+            position: absolute;
+            bottom: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.6rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 2px 8px;
+            border-radius: 8px;
+            z-index: 2;
+            pointer-events: none;
+        }
+        .rarity-common { background: rgba(255,255,255,0.5); color: var(--blue-deep); }
+        .rarity-rare { background: linear-gradient(135deg, #87CEEB, #4169E1); color: #fff; }
+        .rarity-legendary { background: linear-gradient(135deg, #FFD700, #FF6347); color: #fff; animation: glowPulse 1.5s infinite; }
+        @keyframes glowPulse {
+            0%, 100% { box-shadow: 0 0 5px rgba(255,215,0,0.5); }
+            50% { box-shadow: 0 0 20px rgba(255,215,0,0.9); }
+        }
+
+        .banana-card:nth-child(odd) .banana-svg-wrap { animation: bananaWiggle 3s ease-in-out infinite; }
+        .banana-card:nth-child(even) .banana-svg-wrap { animation: bananaWiggle 3.5s ease-in-out infinite reverse; }
+        @keyframes bananaWiggle { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+        .banana-card.opened .banana-svg-wrap, .banana-card.blocked .banana-svg-wrap { animation: none !important; }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.55);
+            backdrop-filter: blur(5px);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: all; }
+
+        .modal {
+            background: linear-gradient(160deg, #FFEC8B, #FFD700);
+            border: 5px solid var(--blue-deep);
+            border-radius: 24px;
+            padding: 30px;
+            max-width: 550px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: scale(0.8) translateY(30px);
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 50px rgba(255,215,0,0.3);
+            position: relative;
+        }
+        .modal-overlay.active .modal { transform: scale(1) translateY(0); }
+
+        .modal-header { text-align: center; margin-bottom: 18px; }
+        .modal-header .q-emoji { font-size: 3rem; display: block; margin-bottom: 8px; }
+        .modal-header h2 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 900;
+            color: var(--blue-deep);
+            line-height: 1.4;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .modal-timer { background: rgba(0,0,0,0.15); border-radius: 10px; height: 8px; margin: 12px 0; overflow: hidden; }
+        .modal-timer-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2ecc71, #f1c40f, #e74c3c);
+            border-radius: 10px;
+            transition: width 0.1s linear;
+        }
+
+        .options-list { display: flex; flex-direction: column; gap: 10px; }
+        .option-btn {
+            background: rgba(255,255,255,0.7);
+            border: 3px solid rgba(26,26,110,0.25);
+            border-radius: 14px;
+            padding: 13px 18px;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--blue-deep);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Montserrat', sans-serif;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .option-btn:hover:not(.disabled) { background: rgba(255,255,255,0.95); border-color: var(--yellow-dark); transform: translateX(5px); }
+        .option-btn .opt-letter {
+            width: 30px; height: 30px; line-height: 30px;
+            background: var(--yellow); border-radius: 50%;
+            text-align: center; font-weight: 800; color: var(--blue-deep); flex-shrink: 0;
+        }
+        .option-btn.correct { background: rgba(46,204,113,0.35); border-color: #2ecc71; animation: correctPop 0.4s ease; }
+        .option-btn.wrong { background: rgba(231,76,60,0.35); border-color: #e74c3c; animation: shakeOpt 0.4s ease; }
+        .option-btn.disabled { pointer-events: none; opacity: 0.5; }
+        @keyframes correctPop { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+        @keyframes shakeOpt { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+
+        .modal-feedback { text-align: center; margin-top: 12px; padding: 10px; border-radius: 12px; font-weight: 700; font-size: 1rem; animation: fadeInUp 0.4s ease; }
+        .modal-feedback.correct-fb { background: rgba(46,204,113,0.2); color: #27ae60; border: 2px solid #2ecc71; }
+        .modal-feedback.wrong-fb { background: rgba(231,76,60,0.2); color: #c0392b; border: 2px solid #e74c3c; }
+
+        .modal-reward {
+            text-align: center; margin-top: 12px; padding: 14px; border-radius: 15px;
+            background: rgba(255,255,255,0.4); border: 2px solid var(--blue-deep); animation: rewardReveal 0.6s ease;
+        }
+        @keyframes rewardReveal {
+            0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+            60% { transform: scale(1.2) rotate(10deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        .modal-reward .reward-big { font-size: 3rem; display: block; }
+        .modal-reward .reward-title { font-family: 'Caveat', cursive; font-size: 1.4rem; color: var(--blue-deep); font-weight: 700; }
+
+        .close-modal-btn {
+            position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 50%;
+            background: rgba(26,26,110,0.12); border: 2px solid rgba(26,26,110,0.25);
+            color: var(--blue-deep); font-size: 1.1rem; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.3s ease; font-family: 'Montserrat', sans-serif; z-index: 2;
+        }
+        .close-modal-btn:hover { background: rgba(231,76,60,0.3); border-color: #e74c3c; color: #fff; }
+
+        .album-modal {
+            background: linear-gradient(160deg, #FFEC8B, #FFD700);
+            border: 5px solid var(--blue-deep); border-radius: 24px; padding: 28px;
+            max-width: 600px; width: 100%; max-height: 80vh; overflow-y: auto;
+            transform: scale(0.8); transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4); position: relative;
+        }
+        .album-overlay.active .album-modal { transform: scale(1); }
+        .album-title { font-family: 'Caveat', cursive; font-size: 2rem; color: var(--blue-deep); text-align: center; margin-bottom: 18px; }
+        .album-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(95px, 1fr)); gap: 10px; }
+        .album-item {
+            background: rgba(255,255,255,0.6); border: 3px solid rgba(26,26,110,0.15);
+            border-radius: 14px; padding: 12px 8px; text-align: center; transition: all 0.3s ease;
+        }
+        .album-item.earned { border-color: var(--blue-deep); background: rgba(255,255,255,0.9); }
+        .album-item.locked { opacity: 0.35; filter: grayscale(1); }
+        .album-item .a-emoji { font-size: 2rem; display: block; margin-bottom: 4px; }
+        .album-item .a-name { font-family: 'Caveat', cursive; font-size: 0.8rem; color: var(--blue-deep); font-weight: 700; }
+        .album-item .a-rarity { font-size: 0.6rem; color: #666; font-weight: 600; text-transform: uppercase; }
+
+        .bottom-bar { display: flex; justify-content: center; gap: 12px; padding: 12px 0; flex-wrap: wrap; }
+        .bottom-btn {
+            background: rgba(255,255,255,0.8); border: 3px solid var(--yellow-dark);
+            border-radius: 14px; padding: 10px 22px; font-size: 0.9rem; font-weight: 700;
+            color: var(--blue-deep); cursor: pointer; transition: all 0.3s ease; font-family: 'Montserrat', sans-serif;
+        }
+        .bottom-btn:hover { background: var(--yellow); border-color: var(--blue-deep); transform: translateY(-2px); }
+
+        .completion-screen { text-align: center; padding: 25px 0; animation: fadeInUp 0.8s ease; }
+        .completion-screen h2 {
+            font-family: 'Caveat', cursive; font-size: 2.8rem;
+            color: var(--yellow-dark); text-shadow: 3px 3px 0 var(--blue-deep); margin-bottom: 8px;
+        }
+        .completion-screen .final-score { font-size: 3.5rem; font-weight: 900; color: var(--blue-deep); margin: 12px 0; }
+        .completion-screen .final-msg { font-size: 1.05rem; color: var(--blue-deep); line-height: 1.6; max-width: 500px; margin: 0 auto 18px; }
+        .completion-stats { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin: 18px 0; }
+        .comp-stat {
+            background: rgba(255,255,255,0.8); border: 3px solid var(--yellow);
+            border-radius: 16px; padding: 12px 20px; text-align: center; box-shadow: 0 3px 12px rgba(0,0,0,0.1);
+        }
+        .comp-stat .cs-val { font-size: 1.6rem; font-weight: 900; color: var(--yellow-dark); }
+        .comp-stat .cs-label { font-size: 0.75rem; color: var(--blue-mid); font-weight: 600; }
+
+        .particles-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; overflow: hidden; }
+        .particle { position: absolute; border-radius: 50%; animation: particleFly linear forwards; }
+        @keyframes particleFly {
+            0% { opacity: 1; transform: scale(1) translate(0, 0); }
+            100% { opacity: 0; transform: scale(0) translate(var(--tx), var(--ty)); }
+        }
+        .flash-effect {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle, rgba(255,215,0,0.5), transparent 70%);
+            pointer-events: none; z-index: 49; animation: flashAnim 0.5s ease-out forwards;
+        }
+        @keyframes flashAnim { 0% { opacity: 1; } 100% { opacity: 0; } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        .hidden { display: none !important; }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(255,255,255,0.5); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: var(--yellow); border-radius: 10px; }
+    </style>
+</head>
+<body>
+    <div class="bg-layer">
+        <div class="cloud cloud-1"></div>
+        <div class="cloud cloud-2"></div>
+        <div class="cloud cloud-3"></div>
+        <span class="bg-banana">🍌</span>
+        <span class="bg-banana">🍌</span>
+        <span class="bg-banana">🍌</span>
+        <span class="bg-banana">🍌</span>
+        <span class="bg-banana">🍌</span>
+        <span class="bg-banana">🍌</span>
+        <span class="bg-banana">🍌</span>
+    </div>
+
+    <div class="particles-container" id="particlesContainer"></div>
+
+    <div class="app" id="app">
+        <div class="header">
+            <h1><span class="banana-icon">🍌</span> Банановый Рай <span class="banana-icon">🍌</span></h1>
+            <div class="header-sub">Миньон-квиз: Собери все бананы!</div>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="label">⭐ Очки</div>
+                <div class="value" id="scoreDisplay">0</div>
+            </div>
+            <div class="stat-item">
+                <div class="label">🍌 Открыто</div>
+                <div class="value" id="progressText">0/13</div>
+            </div>
+            <div class="stat-item">
+                <div class="label">💎 Редкие</div>
+                <div class="value" id="rareCount">0</div>
+            </div>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+
+        <div class="banana-grid" id="bananaGrid"></div>
+
+        <div class="bottom-bar">
+            <button class="bottom-btn" onclick="openAlbum()">📖 Альбом наград</button>
+            <button class="bottom-btn" onclick="restartGame()">🔄 Рестарт</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="questionModal" onclick="handleModalClick(event)">
+        <div class="modal">
+            <button class="close-modal-btn" onclick="closeModal()">✕</button>
+            <div class="modal-header">
+                <span class="q-emoji" id="modalEmoji">🍌</span>
+                <h2 id="modalQuestion"></h2>
+            </div>
+            <div class="modal-timer">
+                <div class="modal-timer-fill" id="modalTimerFill" style="width: 100%"></div>
+            </div>
+            <div class="options-list" id="optionsList"></div>
+            <div id="modalFeedback"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay album-overlay" id="albumModal" onclick="handleAlbumClick(event)">
+        <div class="album-modal">
+            <button class="close-modal-btn" onclick="closeAlbum()">✕</button>
+            <div class="album-title">📖 Альбом Достижений</div>
+            <div class="album-grid" id="albumGrid"></div>
+        </div>
+    </div>
+
+    <div class="completion-screen hidden" id="completionScreen">
+        <div style="font-size: 4.5rem; margin-bottom: 8px;">🎉🍌👑</div>
+        <h2>Банановый Рай Покорён!</h2>
+        <div class="final-score" id="finalScore">0</div>
+        <div class="final-msg" id="finalMsg"></div>
+        <div class="completion-stats" id="compStats"></div>
+        <button class="bottom-btn" style="font-size: 1.1rem; padding: 14px 38px; margin-top: 12px;" onclick="restartGame()">🔄 Играть снова!</button>
+    </div>
+
+    <script>
+        var audioCtx = null;
+        function ensureAudio() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function playClick() {
+            ensureAudio();
+            var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.type = 'sine';
+            o.frequency.setValueAtTime(800, audioCtx.currentTime);
+            o.frequency.exponentialRampToValueAtTime(600, audioCtx.currentTime + 0.1);
+            g.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+            o.connect(g).connect(audioCtx.destination);
+            o.start(); o.stop(audioCtx.currentTime + 0.15);
+        }
+
+        function playCorrect() {
+            ensureAudio();
+            [523.25, 659.25, 783.99, 1046.5].forEach(function(freq, idx) {
+                var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+                o.type = 'sine'; o.frequency.value = freq;
+                var t = audioCtx.currentTime + idx * 0.12;
+                g.gain.setValueAtTime(0, t);
+                g.gain.linearRampToValueAtTime(0.25, t + 0.05);
+                g.gain.exponentialRampToValueAtTime(0.01, t + 0.4);
+                o.connect(g).connect(audioCtx.destination);
+                o.start(t); o.stop(t + 0.4);
+            });
+        }
+
+        function playWrong() {
+            ensureAudio();
+            var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.type = 'sawtooth';
+            o.frequency.setValueAtTime(200, audioCtx.currentTime);
+            o.frequency.linearRampToValueAtTime(120, audioCtx.currentTime + 0.3);
+            g.gain.setValueAtTime(0.2, audioCtx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
+            o.connect(g).connect(audioCtx.destination);
+            o.start(); o.stop(audioCtx.currentTime + 0.35);
+        }
+
+        function playRare() {
+            ensureAudio();
+            [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.5].forEach(function(freq, idx) {
+                var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+                o.type = 'triangle'; o.frequency.value = freq;
+                var t = audioCtx.currentTime + idx * 0.15;
+                g.gain.setValueAtTime(0, t);
+                g.gain.linearRampToValueAtTime(0.3, t + 0.05);
+                g.gain.exponentialRampToValueAtTime(0.01, t + 0.5);
+                o.connect(g).connect(audioCtx.destination);
+                o.start(t); o.stop(t + 0.5);
+            });
+        }
+
+        function playLegendary() {
+            ensureAudio();
+            [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98, 1318.5, 1567.98, 2093].forEach(function(freq, idx) {
+                var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+                o.type = 'triangle'; o.frequency.value = freq;
+                var t = audioCtx.currentTime + idx * 0.12;
+                g.gain.setValueAtTime(0, t);
+                g.gain.linearRampToValueAtTime(0.35, t + 0.05);
+                g.gain.exponentialRampToValueAtTime(0.01, t + 0.6);
+                o.connect(g).connect(audioCtx.destination);
+                o.start(t); o.stop(t + 0.6);
+            });
+        }
+
+        var bananaTasks = [
+            "ЛЮБИМЫЙ ФРУКТ МИНЬОНОВ?",
+            "ГОД ВЫХОДА «ГАДКИЙ Я»?",
+            "ИМЯ ЛИДЕРА МИНЬОНОВ?",
+            "СКОЛЬКО ГЛАЗ У БОБА?",
+            "КТО СОЗДАЛ МИНЬОНОВ?",
+            "ЦВЕТ МИНЬОНОВ?",
+            "ПЕСНЯ НА МОТИВ YMCA?",
+            "ПРОФЕССИЯ ГРЮ?",
+            "ИМЕНА ДОЧЕК ГРЮ?",
+            "ЯЗЫК МИНЬОНОВ?",
+            "ЗАГАДКА ПРО БАНАНЫ?",
+            "ОРУЖИЕ МИНЬОНОВ?",
+            "МЕЧТА ГРЮ?"
+        ];
+
+        var questions = [
+            { emoji: "🍌", text: "КАКОЙ ФРУКТ МИНЬОНЫ ОБОЖАЮТ БОЛЬШЕ ВСЕГО?", options: ["Яблоко", "Банан", "Апельсин", "Арбуз"], correct: 1 },
+            { emoji: "🎬", text: "В КАКОМ ГОДУ ВЫШЕЛ ПЕРВЫЙ ФИЛЬМ «ГАДКИЙ Я»?", options: ["2007", "2010", "2012", "2009"], correct: 1 },
+            { emoji: "👀", text: "КАК ЗОВУТ МИНЬОНА-ЛИДЕРА С ПРИЧЁСКОЙ «А-ЛЯ ЭЛВИС»?", options: ["Боб", "Стюарт", "Кевин", "Дейв"], correct: 2 },
+            { emoji: "👓", text: "СКОЛЬКО ГЛАЗ У МИНЬОНА БОБА?", options: ["Один", "Два", "Три", "Ни одного"], correct: 1 },
+            { emoji: "🔬", text: "КТО СОЗДАЛ МИНЬОНОВ?", options: ["Грю", "Вектор", "Бальтазар Брэтт", "Профессор Флакс"], correct: 3 },
+            { emoji: "💛", text: "КАКОГО ЦВЕТА МИНЬОНЫ?", options: ["Синие", "Зелёные", "Жёлтые", "Красные"], correct: 2 },
+            { emoji: "🎤", text: "КАКУЮ ПЕСНЮ ПОЮТ МИНЬОНЫ НА МОТИВ «YMCA»?", options: ["Happy", "I Swear", "Banana", "Despicable Me"], correct: 1 },
+            { emoji: "🏠", text: "КЕМ РАБОТАЕТ ГРЮ В ПЕРВОМ ФИЛЬМЕ?", options: ["Учёным", "Суперзлодеем", "Банкиром", "Поваром"], correct: 1 },
+            { emoji: "👧", text: "КАК ЗОВУТ ТРЁХ ПРИЁМНЫХ ДОЧЕК ГРЮ?", options: ["Марго, Эдит, Агнес", "Анна, Эльза, Рапунцель", "Луна, Стелла, Флора", "Мия, Тина, Кира"], correct: 0 },
+            { emoji: "🗣️", text: "НА КАКОМ ЯЗЫКЕ ГОВОРЯТ МИНЬОНЫ?", options: ["Французском", "Миньонском (смесь языков)", "Английском", "Испанском"], correct: 1 },
+            { emoji: "🧮", text: "У МИНЬОНА БЫЛО 8 БАНАНОВ. ОН ОТДАЛ 3 БОБУ, 1 КЕВИНУ И СЪЕЛ 2 САМ. СКОЛЬКО ОСТАЛОСЬ, ЕСЛИ СТЮАРТ ПОТОМ ЕМУ ПОДАРИЛ ЕЩЁ 4?", options: ["6 бананов", "4 банана", "8 бананов", "10 бананов"], correct: 0 },
+            { emoji: "🔫", text: "КАКОЕ ОРУЖИЕ МИНЬОНЫ ИСПОЛЬЗУЮТ ЧАЩЕ ВСЕГО?", options: ["Лук и стрелы", "Ракетница", "Фруктовые пушки", "Мечи"], correct: 2 },
+            { emoji: "👑", text: "КАКОЙ ТИТУЛ МЕЧТАЕТ ПОЛУЧИТЬ ГРЮ?", options: ["Король мира", "Величайший злодей", "Человек года", "Супергерой"], correct: 1 }
+        ];
+
+        var rewards = [
+            { emoji: "🍌", name: "Банановый новичок", points: 10, rarity: "common" },
+            { emoji: "⭐", name: "Звезда миньонов", points: 15, rarity: "common" },
+            { emoji: "🎨", name: "Художник-миньон", points: 15, rarity: "common" },
+            { emoji: "🎵", name: "Музыкальный миньон", points: 20, rarity: "common" },
+            { emoji: "🏆", name: "Бонус: Знаток!", points: 50, rarity: "rare" },
+            { emoji: "💎", name: "Алмазный банан", points: 20, rarity: "common" },
+            { emoji: "🎭", name: "Актёр миньон", points: 20, rarity: "common" },
+            { emoji: "🧠", name: "Бонус: Мозговит!", points: 50, rarity: "rare" },
+            { emoji: "🌟", name: "Суперзвезда", points: 25, rarity: "common" },
+            { emoji: "🎪", name: "Циркач миньон", points: 25, rarity: "common" },
+            { emoji: "🔥", name: "Бонус: Огонь!", points: 50, rarity: "rare" },
+            { emoji: "🎉", name: "Мастер бананов", points: 30, rarity: "common" },
+            { emoji: "👑", name: "Король миньонов!", points: 100, rarity: "legendary" }
+        ];
+
+        function getBananaSVG() {
+            return '<svg viewBox="0 0 160 210" xmlns="http://www.w3.org/2000/svg">' +
+                '<ellipse cx="82" cy="195" rx="50" ry="8" fill="rgba(0,0,0,0.08)"/>' +
+                '<path d="M50 190 Q20 160 25 110 Q28 65 60 35 Q75 22 90 25 Q105 28 110 45 Q115 65 105 90 Q90 130 100 170 Q105 185 120 190 Q125 192 120 195 L50 190Z" fill="#FFD700" stroke="#DAA520" stroke-width="3"/>' +
+                '<path d="M55 175 Q30 145 35 105 Q38 75 55 50 Q60 42 68 40" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="6" stroke-linecap="round"/>' +
+                '<path d="M100 180 Q115 145 108 95 Q105 70 95 50 Q90 40 85 38" fill="none" stroke="rgba(180,140,0,0.2)" stroke-width="8" stroke-linecap="round"/>' +
+                '<path d="M90 25 Q85 12 78 8 Q80 15 82 22 Q85 28 90 25Z" fill="#8B6914" stroke="#6B4F12" stroke-width="1.5"/>' +
+                '<path d="M50 190 Q45 195 40 192 Q44 188 48 186 Q52 185 50 190Z" fill="#6B4F12"/>' +
+                '<path d="M55 185 Q32 155 36 108 Q38 72 58 45 Q62 38 70 35" fill="none" stroke="rgba(180,140,0,0.15)" stroke-width="2" stroke-linecap="round"/>' +
+                '<circle cx="80" cy="105" r="22" fill="rgba(255,255,255,0.35)" stroke="rgba(26,26,110,0.3)" stroke-width="2"/>' +
+                '<text x="80" y="113" text-anchor="middle" font-size="26" font-family="Montserrat, sans-serif" font-weight="900" fill="#1a1a6e">?</text>' +
+            '</svg>';
+        }
+
+        var gameState = {
+            score: 0, opened: 0, rareEarned: 0,
+            answers: [], earnedIndices: new Set(),
+            currentBanana: null, timerInterval: null,
+            timeLeft: 100, active: false
+        };
+
+        function initGrid() {
+            var grid = document.getElementById('bananaGrid');
+            grid.innerHTML = '';
+
+            for (var i = 0; i < 13; i++) {
+                var card = document.createElement('div');
+                card.className = 'banana-card';
+                card.id = 'banana-' + i;
+
+                (function(idx) {
+                    card.onclick = function() { clickBanana(idx); };
+                })(i);
+
+                var reward = rewards[i];
+                var rarityClass = reward.rarity === 'rare' ? 'rarity-rare' : reward.rarity === 'legendary' ? 'rarity-legendary' : 'rarity-common';
+                var rarityLabel = reward.rarity === 'rare' ? '★ РЕДКИЙ' : reward.rarity === 'legendary' ? '👑 ЛЕГЕНДА' : '';
+                var badgeHtml = rarityLabel ? '<span class="banana-rarity ' + rarityClass + '">' + rarityLabel + '</span>' : '';
+
+                card.innerHTML =
+                    '<div class="banana-svg-wrap">' + getBananaSVG() + '</div>' +
+                    '<span class="banana-num">' + (i + 1) + '</span>' +
+                    '<span class="banana-task-text">' + bananaTasks[i] + '</span>' +
+                    badgeHtml;
+
+                grid.appendChild(card);
+            }
+        }
+
+        function clickBanana(idx) {
+            var card = document.getElementById('banana-' + idx);
+            if (card.classList.contains('opened') || card.classList.contains('blocked')) return;
+            playClick();
+            gameState.currentBanana = idx;
+            gameState.active = true;
+            showQuestion(idx);
+        }
+
+        function showQuestion(idx) {
+            var q = questions[idx];
+            document.getElementById('modalEmoji').textContent = q.emoji;
+            document.getElementById('modalQuestion').textContent = q.text;
+            document.getElementById('modalFeedback').innerHTML = '';
+            document.getElementById('modalTimerFill').style.width = '100%';
+
+            var optionsList = document.getElementById('optionsList');
+            optionsList.innerHTML = '';
+            var letters = ['А', 'Б', 'В', 'Г'];
+            q.options.forEach(function(opt, i) {
+                var btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerHTML = '<span class="opt-letter">' + letters[i] + '</span> ' + opt;
+                (function(ansIdx, btnEl) {
+                    btnEl.onclick = function() { selectAnswer(ansIdx, btnEl); };
+                })(i, btn);
+                optionsList.appendChild(btn);
+            });
+
+            document.getElementById('questionModal').classList.add('active');
+            startTimer();
+        }
+
+        function startTimer() {
+            gameState.timeLeft = 100;
+            if (gameState.timerInterval) clearInterval(gameState.timerInterval);
+            gameState.timerInterval = setInterval(function() {
+                if (!gameState.active) return;
+                gameState.timeLeft -= 0.5;
+                document.getElementById('modalTimerFill').style.width = gameState.timeLeft + '%';
+                if (gameState.timeLeft <= 0) {
+                    clearInterval(gameState.timerInterval);
+                    timeUp();
+                }
+            }, 100);
+        }
+
+        function timeUp() {
+            gameState.active = false;
+            var q = questions[gameState.currentBanana];
+            var btns = document.querySelectorAll('#optionsList .option-btn');
+            btns.forEach(function(b, i) {
+                b.classList.add('disabled');
+                if (i === q.correct) b.classList.add('correct');
+            });
+            document.getElementById('modalFeedback').innerHTML =
+                '<div class="modal-feedback wrong-fb">⏰ ВРЕМЯ ВЫШЛО! БАНАН ЗАБЛОКИРОВАН!</div>';
+            var card = document.getElementById('banana-' + gameState.currentBanana);
+            card.classList.add('blocked');
+            setTimeout(function() { card.classList.remove('blocked'); }, 2000);
+            closeModalDelayed();
+        }
+
+        function selectAnswer(idx, btn) {
+            if (!gameState.active) return;
+            gameState.active = false;
+            clearInterval(gameState.timerInterval);
+
+            var q = questions[gameState.currentBanana];
+            var isCorrect = idx === q.correct;
+            var btns = document.querySelectorAll('#optionsList .option-btn');
+            var card = document.getElementById('banana-' + gameState.currentBanana);
+
+            btns.forEach(function(b, i) {
+                b.classList.add('disabled');
+                if (i === q.correct) b.classList.add('correct');
+            });
+
+            if (isCorrect) {
+                btn.classList.add('correct');
+                playCorrect();
+                var reward = rewards[gameState.currentBanana];
+                gameState.score += reward.points;
+                gameState.opened++;
+                gameState.earnedIndices.add(gameState.currentBanana);
+                if (reward.rarity === 'rare') gameState.rareEarned++;
+
+                if (reward.rarity === 'legendary') {
+                    playLegendary();
+                    createParticles(40, '#FFD700');
+                } else if (reward.rarity === 'rare') {
+                    playRare();
+                    createParticles(25, '#4169E1');
+                } else {
+                    createParticles(15, '#FFD700');
+                }
+                createFlash();
+
+                setTimeout(function() { card.classList.add('opened'); }, 300);
+
+                document.getElementById('modalFeedback').innerHTML =
+                    '<div class="modal-feedback correct-fb">✅ ПРАВИЛЬНО!</div>' +
+                    '<div class="modal-reward">' +
+                        '<span class="reward-big">' + reward.emoji + '</span>' +
+                        '<span class="reward-title">' + reward.name + '</span>' +
+                        '<div style="color: var(--blue-mid); font-size: 0.9rem; font-weight: 700;">+' + reward.points + ' очков</div>' +
+                    '</div>';
+            } else {
+                btn.classList.add('wrong');
+                playWrong();
+                createParticles(10, '#e74c3c');
+                card.classList.add('blocked');
+                setTimeout(function() { card.classList.remove('blocked'); }, 2500);
+                document.getElementById('modalFeedback').innerHTML =
+                    '<div class="modal-feedback wrong-fb">❌ НЕВЕРНО! ОТВЕТ: ' + q.options[q.correct] + '</div>';
+            }
+
+            gameState.answers.push({ question: q.text, correct: isCorrect });
+            updateStats();
+            closeModalDelayed();
+        }
+
+        function closeModal() {
+            document.getElementById('questionModal').classList.remove('active');
+        }
+
+        function handleModalClick(e) {
+            if (e.target === document.getElementById('questionModal')) closeModal();
+        }
+
+        function handleAlbumClick(e) {
+            if (e.target === document.getElementById('albumModal')) closeAlbum();
+        }
+
+        function closeModalDelayed() {
+            setTimeout(function() {
+                closeModal();
+                if (gameState.opened >= 13) showCompletion();
+            }, 2200);
+        }
+
+        function updateStats() {
+            document.getElementById('scoreDisplay').textContent = gameState.score;
+            document.getElementById('progressText').textContent = gameState.opened + '/13';
+            document.getElementById('rareCount').textContent = gameState.rareEarned;
+            document.getElementById('progressFill').style.width = (gameState.opened / 13 * 100) + '%';
+        }
+
+        function createParticles(count, color) {
+            var container = document.getElementById('particlesContainer');
+            for (var i = 0; i < count; i++) {
+                var p = document.createElement('div');
+                p.className = 'particle';
+                var size = Math.random() * 12 + 4;
+                var x = Math.random() * window.innerWidth;
+                var y = Math.random() * window.innerHeight;
+                var tx = (Math.random() - 0.5) * 300;
+                var ty = (Math.random() - 0.5) * 300;
+                p.style.left = x + 'px'; p.style.top = y + 'px';
+                p.style.width = size + 'px'; p.style.height = size + 'px';
+                p.style.background = color;
+                p.style.setProperty('--tx', tx + 'px');
+                p.style.setProperty('--ty', ty + 'px');
+                p.style.animationDuration = (Math.random() * 1 + 0.5) + 's';
+                container.appendChild(p);
+                setTimeout((function(el) { return function() { if (el.parentNode) el.parentNode.removeChild(el); }; })(p), 2000);
+            }
+        }
+
+        function createFlash() {
+            var flash = document.createElement('div');
+            flash.className = 'flash-effect';
+            document.body.appendChild(flash);
+            setTimeout(function() { if (flash.parentNode) flash.parentNode.removeChild(flash); }, 600);
+        }
+
+        function openAlbum() {
+            var grid = document.getElementById('albumGrid');
+            grid.innerHTML = '';
+            rewards.forEach(function(r, i) {
+                var earned = gameState.earnedIndices.has(i);
+                var item = document.createElement('div');
+                item.className = 'album-item ' + (earned ? 'earned' : 'locked');
+                item.innerHTML = '<span class="a-emoji">' + r.emoji + '</span>' +
+                    '<span class="a-name">' + r.name + '</span>' +
+                    '<span class="a-rarity">' + r.rarity + ' · +' + r.points + '</span>';
+                grid.appendChild(item);
+            });
+            document.getElementById('albumModal').classList.add('active');
+        }
+
+        function closeAlbum() {
+            document.getElementById('albumModal').classList.remove('active');
+        }
+
+        function showCompletion() {
+            document.getElementById('bananaGrid').classList.add('hidden');
+            document.querySelector('.bottom-bar').classList.add('hidden');
+            document.querySelector('.progress-container').classList.add('hidden');
+            document.querySelector('.stats-bar').classList.add('hidden');
+
+            var screen = document.getElementById('completionScreen');
+            screen.classList.remove('hidden');
+            document.getElementById('finalScore').textContent = gameState.score + ' очков';
+
+            var correctCount = 0;
+            gameState.answers.forEach(function(a) { if (a.correct) correctCount++; });
+
+            var msg = '';
+            if (correctCount === 13) msg = 'ИДЕАЛЬНО! ВЫ — НАСТОЯЩИЙ КОРОЛЬ МИНЬОНОВ! 🍌👑';
+            else if (correctCount >= 10) msg = 'ПОТРЯСАЮЩЕ! ПОЧТИ ИДЕАЛЬНЫЙ МИНЬОН-ЭКСПЕРТ! 💛🍌';
+            else if (correctCount >= 7) msg = 'ОТЛИЧНАЯ РАБОТА! БАНАНОВЫЙ РАЙ ПОЧТИ ПОКОРЁН! 🌟';
+            else msg = 'НЕПЛОХО! ПОПРОБУЙТЕ ЕЩЁ РАЗ! 💪🍌';
+
+            document.getElementById('finalMsg').textContent = msg;
+
+            document.getElementById('compStats').innerHTML =
+                '<div class="comp-stat"><div class="cs-val">' + correctCount + '</div><div class="cs-label">Правильных</div></div>' +
+                '<div class="comp-stat"><div class="cs-val">' + gameState.score + '</div><div class="cs-label">Очков</div></div>' +
+                '<div class="comp-stat"><div class="cs-val">' + gameState.rareEarned + '</div><div class="cs-label">Редких</div></div>' +
+                '<div class="comp-stat"><div class="cs-val">' + gameState.earnedIndices.size + '</div><div class="cs-label">Наград</div></div>';
+
+            var colors = ['#FFD700', '#4169E1', '#87CEEB', '#FF6347', '#2ecc71'];
+            for (var i = 0; i < 5; i++) {
+                setTimeout((function(c) { return function() { createParticles(30, c); }; })(colors[i]), i * 300);
+            }
+        }
+
+        function restartGame() {
+            clearInterval(gameState.timerInterval);
+            gameState = { score: 0, opened: 0, rareEarned: 0, answers: [], earnedIndices: new Set(), currentBanana: null, timerInterval: null, timeLeft: 100, active: false };
+            document.getElementById('bananaGrid').classList.remove('hidden');
+            document.querySelector('.bottom-bar').classList.remove('hidden');
+            document.querySelector('.progress-container').classList.remove('hidden');
+            document.querySelector('.stats-bar').classList.remove('hidden');
+            document.getElementById('completionScreen').classList.add('hidden');
+            updateStats();
+            initGrid();
+        }
+
+        initGrid();
+        updateStats();
+    </script>
+</body>
+</html>
+
